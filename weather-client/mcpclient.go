@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"log"
-	"os/exec"
 	"strings"
 	"time"
 
@@ -17,9 +16,9 @@ type mcpClient struct {
 	session *mcp.ClientSession
 }
 
-func newMCPClient(ctx context.Context, serverBin string, serverArgs ...string) (*mcpClient, error) {
-	cmd := exec.Command(serverBin, serverArgs...)
-	transport := &mcp.CommandTransport{Command: cmd}
+func newMCPClient(ctx context.Context, serverURL string) (*mcpClient, error) {
+	// TODO: implementStreamableClientTransport to support streaming responses.
+	transport := &mcp.SSEClientTransport{Endpoint: serverURL}
 
 	client := mcp.NewClient(&mcp.Implementation{Name: "weather-client", Version: "v1.0.0"}, nil)
 	session, err := client.Connect(ctx, transport, nil)

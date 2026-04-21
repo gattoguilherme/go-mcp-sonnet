@@ -21,11 +21,6 @@ const (
 )
 
 func main() {
-	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "Usage: weather-client <path-to-server-binary>")
-		os.Exit(1)
-	}
-
 	// Try .env in cwd first, then next to the binary.
 	if err := godotenv.Load(); err != nil {
 		if exe, err2 := os.Executable(); err2 == nil {
@@ -33,9 +28,14 @@ func main() {
 		}
 	}
 
+	serverURL := os.Getenv("MCP_SERVER_URL")
+	if serverURL == "" {
+		serverURL = "http://localhost:8083"
+	}
+
 	ctx := context.Background()
 
-	mc, err := newMCPClient(ctx, os.Args[1])
+	mc, err := newMCPClient(ctx, serverURL)
 	if err != nil {
 		log.Fatalf("failed to connect to MCP server: %v", err)
 	}
