@@ -3,3 +3,4 @@ go.work.sum
 **/go.sum
 weather-server/mcp-server
 weather-client/weather-client
+weather-server/weather-server

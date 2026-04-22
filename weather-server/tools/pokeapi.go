@@ -1,4 +1,4 @@
-package main
+package tools
 
 import (
 	"context"
@@ -7,13 +7,19 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const pokeAPIBase = "https://pokeapi.co/api/v2"
+func pokeBase() string {
+	if v := os.Getenv("POKE_API_BASE"); v != "" {
+		return v
+	}
+	return "https://pokeapi.co/api/v2"
+}
 
 type PokemonInput struct {
 	NameOrID string `json:"name_or_id" jsonschema:"Pokemon name (e.g. pikachu) or numeric ID (e.g. 25)"`
@@ -125,9 +131,9 @@ Stats:
 `, title, id, height/10, weight/10, baseExp, typesStr, abilitiesStr, statsStr)
 }
 
-func handleGetPokemon(ctx context.Context, req *mcp.CallToolRequest, in PokemonInput) (*mcp.CallToolResult, any, error) {
+func HandleGetPokemon(ctx context.Context, req *mcp.CallToolRequest, in PokemonInput) (*mcp.CallToolResult, any, error) {
 	log.Printf("[tool] get_pokemon name_or_id=%s", in.NameOrID)
-	url := fmt.Sprintf("%s/pokemon/%s/", pokeAPIBase, strings.ToLower(strings.TrimSpace(in.NameOrID)))
+	url := fmt.Sprintf("%s/pokemon/%s/", pokeBase(), strings.ToLower(strings.TrimSpace(in.NameOrID)))
 	data, err := pokeGet(url)
 	if err != nil {
 		return &mcp.CallToolResult{

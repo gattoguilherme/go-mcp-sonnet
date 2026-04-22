@@ -1,4 +1,4 @@
-package main
+package tools
 
 import (
 	"context"
@@ -7,16 +7,21 @@ import (
 	"io"
 	"log"
 	"net/http"
+	"os"
 	"strings"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-const (
-	nwsAPIBase = "https://api.weather.gov"
-	userAgent  = "weather-app/1.0"
-)
+const userAgent = "weather-app/1.0"
+
+func nwsBase() string {
+	if v := os.Getenv("NWS_API_BASE"); v != "" {
+		return v
+	}
+	return "https://api.weather.gov"
+}
 
 type AlertsInput struct {
 	State string `json:"state" jsonschema:"Two-letter US state code (e.g. CA, NY)"`
@@ -81,9 +86,9 @@ Instructions: %s
 `, get("event"), get("areaDesc"), get("severity"), get("description"), instrStr)
 }
 
-func handleGetAlerts(ctx context.Context, req *mcp.CallToolRequest, in AlertsInput) (*mcp.CallToolResult, any, error) {
+func HandleGetAlerts(ctx context.Context, req *mcp.CallToolRequest, in AlertsInput) (*mcp.CallToolResult, any, error) {
 	log.Printf("[tool] get_alerts state=%s", in.State)
-	url := fmt.Sprintf("%s/alerts/active/area/%s", nwsAPIBase, in.State)
+	url := fmt.Sprintf("%s/alerts/active/area/%s", nwsBase(), in.State)
 	data, err := nwsGet(url)
 	if err != nil {
 		return &mcp.CallToolResult{
@@ -131,9 +136,9 @@ Forecast: %s
 `, name, temp, tempUnit, wind, windDir, detail)
 }
 
-func handleGetForecast(ctx context.Context, req *mcp.CallToolRequest, in ForecastInput) (*mcp.CallToolResult, any, error) {
+func HandleGetForecast(ctx context.Context, req *mcp.CallToolRequest, in ForecastInput) (*mcp.CallToolResult, any, error) {
 	log.Printf("[tool] get_forecast lat=%g lon=%g", in.Latitude, in.Longitude)
-	pointsURL := fmt.Sprintf("%s/points/%g,%g", nwsAPIBase, in.Latitude, in.Longitude)
+	pointsURL := fmt.Sprintf("%s/points/%g,%g", nwsBase(), in.Latitude, in.Longitude)
 	pointsData, err := nwsGet(pointsURL)
 	if err != nil {
 		return &mcp.CallToolResult{

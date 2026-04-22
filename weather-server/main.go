@@ -5,10 +5,14 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/joho/godotenv"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"weather-server/tools"
 )
 
 func main() {
+	_ = godotenv.Load()
+
 	addr := os.Getenv("ADDR")
 	if addr == "" {
 		addr = ":8083"
@@ -19,17 +23,32 @@ func main() {
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_alerts",
 		Description: "Get weather alerts for a US state.",
-	}, handleGetAlerts)
+	}, tools.HandleGetAlerts)
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_forecast",
 		Description: "Get weather forecast for a location.",
-	}, handleGetForecast)
+	}, tools.HandleGetForecast)
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get_pokemon",
 		Description: "Get information about a Pokemon by name or ID.",
-	}, handleGetPokemon)
+	}, tools.HandleGetPokemon)
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "place_order",
+		Description: "Place a new coffee order (publishes to Kafka via go-producer).",
+	}, tools.HandlePlaceOrder)
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "list_order_keys",
+		Description: "List all customer keys stored in Redis.",
+	}, tools.HandleListOrderKeys)
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "get_order",
+		Description: "Get the coffee order stored for a given customer key.",
+	}, tools.HandleGetOrder)
 
 	// TODO: implement StreamableClientTransport and use that instead of SSEHandler to support streaming responses.
 	handler := mcp.NewSSEHandler(func(*http.Request) *mcp.Server { return server }, nil)
