@@ -51,7 +51,11 @@ func main() {
 	}, tools.HandleGetOrder)
 
 	// TODO: implement StreamableClientTransport and use that instead of SSEHandler to support streaming responses.
-	handler := mcp.NewSSEHandler(func(*http.Request) *mcp.Server { return server }, nil)
+	sseHandler := mcp.NewSSEHandler(func(*http.Request) *mcp.Server { return server }, nil)
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Accel-Buffering", "no")
+		sseHandler.ServeHTTP(w, r)
+	})
 	log.Printf("weather MCP server listening on %s", addr)
 	if err := http.ListenAndServe(addr, handler); err != nil {
 		log.Fatalf("server error: %v", err)
